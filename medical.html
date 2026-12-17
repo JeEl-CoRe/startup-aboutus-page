@@ -549,6 +549,18 @@
               </div>
 
               <div class="flex flex-col gap-gutter-xs">
+                <label for="inquiry-email" class="font-label text-label-md text-light-on-primary"
+                  data-design-text-token="label-md">
+                  Email *
+                </label>
+                <input id="inquiry-email" name="email" type="email" required maxlength="254"
+                  autocomplete="email" placeholder="director@hospital.org"
+                  class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
                 <label for="inquiry-phone" class="font-label text-label-md text-light-on-primary"
                   data-design-text-token="label-md">
                   Phone Number *
@@ -557,9 +569,7 @@
                   autocomplete="tel" placeholder="+91 98765 43210"
                   class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
               </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <div class="flex flex-col gap-gutter-xs">
                 <label for="inquiry-hospital-name" class="font-label text-label-md text-light-on-primary"
                   data-design-text-token="label-md">
@@ -569,16 +579,16 @@
                   autocomplete="organization" placeholder="Apex Multi-Specialty Hospital"
                   class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
               </div>
+            </div>
 
-              <div class="flex flex-col gap-gutter-xs">
-                <label for="inquiry-specialities" class="font-label text-label-md text-light-on-primary"
-                  data-design-text-token="label-md">
-                  Specialities *
-                </label>
-                <input id="inquiry-specialities" name="specialities" type="text" required maxlength="300"
-                  placeholder="Cardiology, ICU, Orthopedics, Diagnostics"
-                  class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
-              </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="inquiry-specialities" class="font-label text-label-md text-light-on-primary"
+                data-design-text-token="label-md">
+                Specialities *
+              </label>
+              <input id="inquiry-specialities" name="specialities" type="text" required maxlength="300"
+                placeholder="Cardiology, ICU, Orthopedics, Diagnostics"
+                class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
@@ -737,14 +747,19 @@
 
           const payload = {
             full_name: (document.getElementById('inquiry-full-name')?.value || '').trim(),
+            email: (document.getElementById('inquiry-email')?.value || '').trim(),
             phone: (document.getElementById('inquiry-phone')?.value || '').trim(),
             hospital_name: (document.getElementById('inquiry-hospital-name')?.value || '').trim(),
             specialities: (document.getElementById('inquiry-specialities')?.value || '').trim(),
             message: (document.getElementById('inquiry-message')?.value || '').trim()
           };
 
-          if (!payload.full_name || !payload.phone || !payload.hospital_name || !payload.specialities || !payload.message) {
+          if (!payload.full_name || !payload.email || !payload.phone || !payload.hospital_name || !payload.specialities || !payload.message) {
             showInquiryFeedback('Please fill in all required fields before submitting.', true);
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+            showInquiryFeedback('Please enter a valid email address.', true);
             return;
           }
           if (payload.phone.length < 5) {

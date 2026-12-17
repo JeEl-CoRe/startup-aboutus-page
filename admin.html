@@ -183,7 +183,7 @@
           <button type="button" data-status-filter="closed" class="status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant">Closed</button>
         </div>
 
-        <input id="search-input" type="search" placeholder="Search name, hospital, phone, specialities..."
+        <input id="search-input" type="search" placeholder="Search name, email, hospital, phone, specialities..."
           class="w-full md:w-80 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary">
       </section>
 
@@ -197,7 +197,7 @@
             <thead>
               <tr class="border-b border-light-outline-variant bg-light-surface-container-low font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant">
                 <th class="py-3 px-4">Date</th>
-                <th class="py-3 px-4">Full Name &amp; Phone</th>
+                <th class="py-3 px-4">Contact</th>
                 <th class="py-3 px-4">Hospital &amp; Specialities</th>
                 <th class="py-3 px-4">Message</th>
                 <th class="py-3 px-4">Status</th>
@@ -236,10 +236,14 @@
           <span id="modal-name" class="font-medium text-light-on-surface"></span>
         </div>
         <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block">Email</span>
+          <a id="modal-email" href="#" class="text-light-primary hover:underline break-all"></a>
+        </div>
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
           <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block">Phone</span>
           <a id="modal-phone" href="#" class="font-mono text-light-primary hover:underline"></a>
         </div>
-        <div class="sm:col-span-2 p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
           <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block">Specialities</span>
           <span id="modal-specialities" class="text-light-on-surface"></span>
         </div>
@@ -360,7 +364,7 @@
         return allInquiries.filter(function (row) {
           if (activeFilter !== 'all' && row.status !== activeFilter) return false;
           if (!q) return true;
-          return [row.full_name, row.phone, row.hospital_name, row.specialities, row.message, row.admin_notes]
+          return [row.full_name, row.email, row.phone, row.hospital_name, row.specialities, row.message, row.admin_notes]
             .some(function (val) { return (val || '').toLowerCase().includes(q); });
         });
       }
@@ -406,16 +410,22 @@
           tdDate.textContent = formatDate(row.created_at);
           tr.appendChild(tdDate);
 
-          // Name & Phone
+          // Name, Email & Phone
           const tdPerson = document.createElement('td');
           tdPerson.className = 'py-3.5 px-4 align-top';
           const nameEl = document.createElement('div');
           nameEl.className = 'font-medium text-light-on-surface';
           nameEl.textContent = row.full_name;
+          tdPerson.appendChild(nameEl);
+          if (row.email) {
+            const emailEl = document.createElement('div');
+            emailEl.className = 'text-xs text-light-primary mt-0.5 break-all';
+            emailEl.textContent = row.email;
+            tdPerson.appendChild(emailEl);
+          }
           const phoneEl = document.createElement('div');
           phoneEl.className = 'font-mono text-xs text-light-on-surface-variant mt-0.5';
           phoneEl.textContent = row.phone;
-          tdPerson.appendChild(nameEl);
           tdPerson.appendChild(phoneEl);
           tr.appendChild(tdPerson);
 
@@ -479,7 +489,7 @@
 
         const { data, error } = await sb
           .from('inquiries')
-          .select('id, full_name, phone, hospital_name, specialities, message, status, admin_notes, created_at, updated_at')
+          .select('id, full_name, email, phone, hospital_name, specialities, message, status, admin_notes, created_at, updated_at')
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -499,6 +509,16 @@
         document.getElementById('modal-hospital').textContent = row.hospital_name;
         document.getElementById('modal-date').textContent = 'Submitted ' + formatDate(row.created_at) + ' · Updated ' + formatDate(row.updated_at);
         document.getElementById('modal-name').textContent = row.full_name;
+        const emailLink = document.getElementById('modal-email');
+        if (row.email) {
+          emailLink.textContent = row.email;
+          emailLink.href = 'mailto:' + row.email;
+          emailLink.classList.remove('pointer-events-none', 'text-light-on-surface-variant');
+        } else {
+          emailLink.textContent = '—';
+          emailLink.removeAttribute('href');
+          emailLink.classList.add('pointer-events-none', 'text-light-on-surface-variant');
+        }
         const phoneLink = document.getElementById('modal-phone');
         phoneLink.textContent = row.phone;
         phoneLink.href = 'tel:' + row.phone.replace(/[^+\d]/g, '');
@@ -721,11 +741,11 @@
           showBanner('No inquiries to export.', true);
           return;
         }
-        const headers = ['Created At', 'Full Name', 'Phone', 'Hospital Name', 'Specialities', 'Message', 'Status', 'Admin Notes'];
+        const headers = ['Created At', 'Full Name', 'Email', 'Phone', 'Hospital Name', 'Specialities', 'Message', 'Status', 'Admin Notes'];
         const lines = [headers.map(csvCell).join(',')];
         rows.forEach(function (r) {
           lines.push([
-            r.created_at, r.full_name, r.phone, r.hospital_name,
+            r.created_at, r.full_name, r.email || '', r.phone, r.hospital_name,
             r.specialities, r.message, r.status, r.admin_notes || ''
           ].map(csvCell).join(','));
         });
