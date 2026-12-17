@@ -236,10 +236,10 @@
 
       <div class="flex items-center gap-gutter-md">
         <!-- COMPONENT: button-primary -->
-        <a href="#briefing" data-component-id="button-primary" data-component-type="button"
+        <a href="#inquiry" data-component-id="button-primary" data-component-type="button"
           data-component-variant="primary"
           class="inline-flex items-center justify-center shrink-0 gap-gutter-sm px-3.5 md:px-gutter-lg py-2 md:py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
-          <span data-design-text-token="label-lg">Schedule a briefing</span>
+          <span data-design-text-token="label-lg">Submit an inquiry</span>
         </a>
       </div>
     </div>
@@ -510,39 +510,99 @@
       </div>
     </section>
 
-    <!-- Closing Executive Briefing CTA -->
-    <section id="briefing" class="py-section-md md:py-section-lg bg-light-primary text-light-on-primary">
-      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-        <div class="lg:col-span-7 flex flex-col gap-gutter-md reveal-item is-visible">
-          <span class="font-mono text-mono-md text-light-inverse-primary" data-design-text-token="mono-md">PARTNER WITH
-            AROQUELL</span>
+    <!-- Closing Hospital Inquiry Section -->
+    <section id="inquiry" class="py-section-md md:py-section-lg bg-light-primary text-light-on-primary">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md reveal-item is-visible">
+          <span class="font-mono text-mono-md text-light-inverse-primary" data-design-text-token="mono-md">HOSPITAL
+            INQUIRY · AROQUELL</span>
           <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary text-balance"
             data-design-text-token="headline-lg">
-            See how AROQUELL fits your hospital&#39;s clinical and IT roadmap.
+            Bring AROQUELL to your hospital&#39;s clinical and administrative workflows.
           </h2>
           <p class="font-body text-body-lg text-light-inverse-on-surface max-w-prose text-pretty"
             data-design-text-token="body-lg">
-            Book a 30-minute walkthrough with us and solutions architect tailored to your bed count and EHR landscape.
+            Share your hospital details, specialities, and requirements below. Our deployment team reviews every inquiry
+            directly and responds within one business day.
           </p>
         </div>
 
-        <div class="lg:col-span-5 flex flex-col gap-gutter-md reveal-item is-visible">
-          <form id="briefing-form"
-            class="rounded-md bg-light-primary-container border border-light-on-primary-container/30 p-gutter-lg flex flex-col gap-gutter-md">
-            <label for="work-email" class="font-label text-label-md text-light-on-primary"
-              data-design-text-token="label-md">
-              Hospital or institutional email
-            </label>
-            <div class="flex flex-col sm:flex-row gap-gutter-sm">
-              <input id="work-email" type="email" required placeholder="director@hospital.org"
-                class="flex-1 rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
-              <button type="submit"
-                class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-lowest hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface-container-lowest">
-                <span data-design-text-token="label-lg">Request briefing</span>
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md reveal-item is-visible">
+          <form id="inquiry-form"
+            class="rounded-md bg-light-primary-container border border-light-on-primary-container/30 p-gutter-lg flex flex-col gap-gutter-md"
+            novalidate>
+            <!-- Honeypot field for basic bot protection -->
+            <div class="hidden" aria-hidden="true">
+              <label for="inquiry-website">Website</label>
+              <input id="inquiry-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="inquiry-full-name" class="font-label text-label-md text-light-on-primary"
+                  data-design-text-token="label-md">
+                  Full Name *
+                </label>
+                <input id="inquiry-full-name" name="full_name" type="text" required maxlength="150"
+                  autocomplete="name" placeholder="Dr. Aarav Mehta"
+                  class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="inquiry-phone" class="font-label text-label-md text-light-on-primary"
+                  data-design-text-token="label-md">
+                  Phone Number *
+                </label>
+                <input id="inquiry-phone" name="phone" type="tel" required minlength="5" maxlength="30"
+                  autocomplete="tel" placeholder="+91 98765 43210"
+                  class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="inquiry-hospital-name" class="font-label text-label-md text-light-on-primary"
+                  data-design-text-token="label-md">
+                  Hospital Name *
+                </label>
+                <input id="inquiry-hospital-name" name="hospital_name" type="text" required maxlength="200"
+                  autocomplete="organization" placeholder="Apex Multi-Specialty Hospital"
+                  class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="inquiry-specialities" class="font-label text-label-md text-light-on-primary"
+                  data-design-text-token="label-md">
+                  Specialities *
+                </label>
+                <input id="inquiry-specialities" name="specialities" type="text" required maxlength="300"
+                  placeholder="Cardiology, ICU, Orthopedics, Diagnostics"
+                  class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="inquiry-message" class="font-label text-label-md text-light-on-primary"
+                data-design-text-token="label-md">
+                Message *
+              </label>
+              <textarea id="inquiry-message" name="message" rows="4" required maxlength="3000"
+                placeholder="Tell us about your hospital size, current workflows, or deployment timeline..."
+                class="rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline-variant px-gutter-md py-3 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-secondary-container resize-y"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-xs">
+              <p class="font-body text-body-sm text-light-inverse-on-surface/80" data-design-text-token="body-sm">
+                Your inquiry is stored securely and reviewed exclusively by AROQUELL administrators.
+              </p>
+              <button id="inquiry-submit-btn" type="submit"
+                class="inline-flex items-center justify-center shrink-0 gap-gutter-sm px-gutter-lg py-3 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-lowest hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-surface-container-lowest disabled:opacity-60 disabled:cursor-not-allowed">
+                <span data-design-text-token="label-lg">Submit Inquiry</span>
               </button>
             </div>
-            <p id="briefing-feedback" class="font-body text-body-sm text-light-inverse-primary hidden" role="status">
-            </p>
+
+            <p id="inquiry-feedback" class="font-body text-body-sm hidden rounded px-gutter-md py-3" role="status"
+              aria-live="polite"></p>
           </form>
         </div>
       </div>
@@ -644,17 +704,88 @@
         });
       }
 
-      // 4. Briefing form inline confirmation
-      const form = document.getElementById('briefing-form');
-      const feedback = document.getElementById('briefing-feedback');
-      if (form && feedback) {
-        form.addEventListener('submit', function (e) {
+      // 4. Hospital inquiry form submission to Supabase (INSERT-only via RLS)
+      const SUPABASE_URL = 'https://jgmsttkdfttlzxfcurbp.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AuOLHZGCooBFyweoveWgwA_KUs7w4BN';
+
+      const form = document.getElementById('inquiry-form');
+      const feedback = document.getElementById('inquiry-feedback');
+      const submitBtn = document.getElementById('inquiry-submit-btn');
+
+      function showInquiryFeedback(message, isError) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.remove('hidden', 'bg-light-secondary-container/20', 'text-light-inverse-primary', 'border', 'border-light-inverse-primary/30', 'bg-light-error-container', 'text-light-on-error-container');
+        if (isError) {
+          feedback.classList.add('bg-light-error-container', 'text-light-on-error-container');
+        } else {
+          feedback.classList.add('bg-light-secondary-container/20', 'text-light-inverse-primary', 'border', 'border-light-inverse-primary/30');
+        }
+      }
+
+      if (form && feedback && submitBtn) {
+        form.addEventListener('submit', async function (e) {
           e.preventDefault();
-          const emailInput = document.getElementById('work-email');
-          const email = emailInput ? emailInput.value.trim() : '';
-          feedback.textContent = 'Briefing request received for ' + (email || 'your team') + '. A clinical solutions architect will follow up within one business day.';
-          feedback.classList.remove('hidden');
-          if (emailInput) emailInput.value = '';
+
+          // Honeypot check: silently ignore automated bot submissions
+          const honeypot = document.getElementById('inquiry-website');
+          if (honeypot && honeypot.value.trim() !== '') {
+            form.reset();
+            showInquiryFeedback('Thank you. Your inquiry has been received.', false);
+            return;
+          }
+
+          const payload = {
+            full_name: (document.getElementById('inquiry-full-name')?.value || '').trim(),
+            phone: (document.getElementById('inquiry-phone')?.value || '').trim(),
+            hospital_name: (document.getElementById('inquiry-hospital-name')?.value || '').trim(),
+            specialities: (document.getElementById('inquiry-specialities')?.value || '').trim(),
+            message: (document.getElementById('inquiry-message')?.value || '').trim()
+          };
+
+          if (!payload.full_name || !payload.phone || !payload.hospital_name || !payload.specialities || !payload.message) {
+            showInquiryFeedback('Please fill in all required fields before submitting.', true);
+            return;
+          }
+          if (payload.phone.length < 5) {
+            showInquiryFeedback('Please enter a valid phone number (at least 5 characters).', true);
+            return;
+          }
+
+          const btnLabel = submitBtn.querySelector('span');
+          const originalLabel = btnLabel ? btnLabel.textContent : 'Submit Inquiry';
+          submitBtn.disabled = true;
+          if (btnLabel) btnLabel.textContent = 'Submitting...';
+
+          try {
+            const response = await fetch(SUPABASE_URL + '/rest/v1/inquiries', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_PUBLISHABLE_KEY,
+                'Prefer': 'return=minimal'
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              throw new Error('HTTP ' + response.status);
+            }
+
+            form.reset();
+            showInquiryFeedback(
+              'Thank you, ' + payload.full_name + '. Your inquiry for ' + payload.hospital_name + ' has been submitted. Our clinical solutions team will reach out shortly.',
+              false
+            );
+          } catch (err) {
+            showInquiryFeedback(
+              'We could not submit your inquiry right now. Please check your connection and try again.',
+              true
+            );
+          } finally {
+            submitBtn.disabled = false;
+            if (btnLabel) btnLabel.textContent = originalLabel;
+          }
         });
       }
     })();

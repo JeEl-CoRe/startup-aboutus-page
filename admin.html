@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <title>AROQUELL Admin — Inquiry Console</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#0E3B43',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#1E525B',
+            'light-secondary': '#0F766E',
+            'light-secondary-container': '#CCFBF1',
+            'light-on-secondary-container': '#042F2E',
+            'light-surface': '#FAFAF9',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F5F5F4',
+            'light-surface-container': '#EFEFED',
+            'light-on-surface': '#1C1917',
+            'light-on-surface-variant': '#57534E',
+            'light-outline-variant': '#E7E5E4',
+            'light-error': '#B91C1C',
+            'light-error-container': '#FEE2E2',
+            'light-on-error-container': '#7F1D1D',
+          },
+          fontFamily: {
+            headline: ['"Fraunces"', 'Georgia', 'serif'],
+            body: ['"Geologica"', 'system-ui', 'sans-serif'],
+            mono: ['"DM Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geologica:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen">
+
+  <!-- AUTH LOADING VIEW -->
+  <section id="view-loading" class="min-h-screen flex items-center justify-center p-6">
+    <div class="text-center flex flex-col items-center gap-3">
+      <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary font-headline text-xl flex items-center justify-center">A</div>
+      <p class="font-mono text-xs uppercase tracking-wider text-light-on-surface-variant">Verifying session...</p>
+    </div>
+  </section>
+
+  <!-- LOGIN VIEW (Rendered whenever unauthenticated; contains ZERO inquiry data) -->
+  <section id="view-login" class="hidden min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-8 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary font-headline text-lg">A</span>
+          <span class="font-headline text-xl tracking-tight text-light-on-surface">AROQUELL</span>
+          <span class="font-mono text-xs px-2 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant">ADMIN</span>
+        </div>
+        <h1 class="font-headline text-2xl text-light-on-surface mt-2">Restricted Inquiry Console</h1>
+        <p class="text-sm text-light-on-surface-variant">
+          Authorized administrators only. All access is verified server-side via Row-Level Security.
+        </p>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-4" autocomplete="on">
+        <div class="flex flex-col gap-1.5">
+          <label for="login-email" class="text-xs font-semibold uppercase tracking-wider text-light-on-surface-variant">Admin Email</label>
+          <input id="login-email" type="email" required autocomplete="username" placeholder="admin@veloniexinfotech.com"
+            class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="login-password" class="text-xs font-semibold uppercase tracking-wider text-light-on-surface-variant">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password"
+            class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+        </div>
+
+        <button id="login-submit-btn" type="submit"
+          class="mt-1 inline-flex items-center justify-center rounded bg-light-primary px-4 py-2.5 text-sm font-medium text-light-on-primary hover:bg-light-primary-container transition-colors disabled:opacity-60">
+          Sign In
+        </button>
+
+        <p id="login-error" class="hidden rounded bg-light-error-container text-light-on-error-container px-3.5 py-2.5 text-xs font-medium" role="alert"></p>
+      </form>
+
+      <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between text-xs text-light-on-surface-variant">
+        <span>Public registration is disabled.</span>
+        <a href="medical.html" class="text-light-primary hover:underline">Back to AROQUELL</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MFA (2FA) CHALLENGE VIEW (Shown automatically if admin enables TOTP 2FA) -->
+  <section id="view-mfa" class="hidden min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-8 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <span class="font-mono text-xs uppercase tracking-wider text-light-secondary">Two-Factor Authentication</span>
+        <h1 class="font-headline text-2xl text-light-on-surface">Enter Verification Code</h1>
+        <p class="text-sm text-light-on-surface-variant">Enter the 6-digit code from your authenticator app to unlock the inquiry console.</p>
+      </div>
+
+      <form id="mfa-form" class="flex flex-col gap-4">
+        <input id="mfa-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"
+          class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-center font-mono text-lg tracking-[0.4em] text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+        <button id="mfa-submit-btn" type="submit"
+          class="inline-flex items-center justify-center rounded bg-light-primary px-4 py-2.5 text-sm font-medium text-light-on-primary hover:bg-light-primary-container transition-colors disabled:opacity-60">
+          Verify &amp; Continue
+        </button>
+        <p id="mfa-error" class="hidden rounded bg-light-error-container text-light-on-error-container px-3.5 py-2.5 text-xs font-medium" role="alert"></p>
+      </form>
+
+      <button id="mfa-cancel-btn" type="button" class="text-xs text-light-on-surface-variant hover:text-light-primary underline self-start">
+        Cancel &amp; Sign Out
+      </button>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD VIEW (Strictly gated behind verified Admin JWT) -->
+  <div id="view-dashboard" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary font-headline text-lg">A</span>
+          <div class="flex flex-col">
+            <span class="font-headline text-lg leading-tight text-light-on-surface">AROQUELL Admin</span>
+            <span id="admin-email-badge" class="font-mono text-[11px] text-light-on-surface-variant"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btn-refresh" type="button"
+            class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+            Refresh
+          </button>
+          <button id="btn-export-csv" type="button"
+            class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-xs font-medium text-light-on-surface hover:bg-light-surface-container-low transition-colors">
+            Export CSV
+          </button>
+          <button id="btn-sign-out" type="button"
+            class="px-3 py-1.5 rounded bg-light-primary text-xs font-medium text-light-on-primary hover:bg-light-primary-container transition-colors">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6 flex-1">
+      <!-- KPI Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Inquiry metrics">
+        <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-1">
+          <span class="font-mono text-xs uppercase text-light-on-surface-variant">Total Inquiries</span>
+          <p id="stat-total" class="font-mono text-3xl text-light-primary tabular-nums">0</p>
+        </article>
+        <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-1">
+          <span class="font-mono text-xs uppercase text-light-on-surface-variant">New</span>
+          <p id="stat-new" class="font-mono text-3xl text-light-secondary tabular-nums">0</p>
+        </article>
+        <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-1">
+          <span class="font-mono text-xs uppercase text-light-on-surface-variant">In Progress</span>
+          <p id="stat-progress" class="font-mono text-3xl text-amber-700 tabular-nums">0</p>
+        </article>
+        <article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-1">
+          <span class="font-mono text-xs uppercase text-light-on-surface-variant">Contacted / Closed</span>
+          <p id="stat-done" class="font-mono text-3xl text-light-on-surface tabular-nums">0</p>
+        </article>
+      </section>
+
+      <!-- Filters -->
+      <section class="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
+          <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-primary text-light-on-primary">All</button>
+          <button type="button" data-status-filter="new" class="status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant">New</button>
+          <button type="button" data-status-filter="in_progress" class="status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant">In Progress</button>
+          <button type="button" data-status-filter="contacted" class="status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant">Contacted</button>
+          <button type="button" data-status-filter="closed" class="status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant">Closed</button>
+        </div>
+
+        <input id="search-input" type="search" placeholder="Search name, hospital, phone, specialities..."
+          class="w-full md:w-80 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary">
+      </section>
+
+      <!-- Error / Status Toast -->
+      <p id="dashboard-banner" class="hidden rounded px-4 py-2.5 text-xs font-medium" role="status"></p>
+
+      <!-- Inquiries Table -->
+      <section class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Full Name &amp; Phone</th>
+                <th class="py-3 px-4">Hospital &amp; Specialities</th>
+                <th class="py-3 px-4">Message</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="inquiries-tbody" class="divide-y divide-light-outline-variant text-sm">
+              <tr>
+                <td colspan="6" class="py-10 text-center text-light-on-surface-variant">Loading inquiries...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-6 flex flex-col gap-5">
+      <div class="flex items-start justify-between gap-4 border-b border-light-outline-variant pb-4">
+        <div>
+          <span class="font-mono text-xs uppercase text-light-secondary">Hospital Inquiry</span>
+          <h2 id="modal-hospital" class="font-headline text-2xl text-light-on-surface mt-0.5"></h2>
+          <p id="modal-date" class="font-mono text-xs text-light-on-surface-variant mt-1"></p>
+        </div>
+        <button id="modal-close-btn" type="button"
+          class="px-2.5 py-1 rounded border border-light-outline-variant text-xs text-light-on-surface-variant hover:bg-light-surface-container-low">
+          Close
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block">Full Name</span>
+          <span id="modal-name" class="font-medium text-light-on-surface"></span>
+        </div>
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block">Phone</span>
+          <a id="modal-phone" href="#" class="font-mono text-light-primary hover:underline"></a>
+        </div>
+        <div class="sm:col-span-2 p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block">Specialities</span>
+          <span id="modal-specialities" class="text-light-on-surface"></span>
+        </div>
+        <div class="sm:col-span-2 p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+          <span class="font-mono text-[11px] uppercase text-light-on-surface-variant block mb-1">Message</span>
+          <p id="modal-message" class="text-light-on-surface whitespace-pre-wrap break-words"></p>
+        </div>
+      </div>
+
+      <form id="modal-update-form" class="flex flex-col gap-4 border-t border-light-outline-variant pt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div class="flex flex-col gap-1.5">
+            <label for="modal-status" class="font-mono text-xs uppercase text-light-on-surface-variant">Status</label>
+            <select id="modal-status"
+              class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+              <option value="new">New</option>
+              <option value="in_progress">In Progress</option>
+              <option value="contacted">Contacted</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex flex-col gap-1.5">
+            <label for="modal-notes" class="font-mono text-xs uppercase text-light-on-surface-variant">Private Admin Notes</label>
+            <textarea id="modal-notes" rows="2" maxlength="3000" placeholder="Internal follow-up notes..."
+              class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button id="modal-delete-btn" type="button"
+            class="px-3.5 py-2 rounded border border-light-error/40 text-xs font-medium text-light-error hover:bg-light-error-container transition-colors">
+            Delete Inquiry
+          </button>
+          <button id="modal-save-btn" type="submit"
+            class="px-5 py-2 rounded bg-light-primary text-xs font-medium text-light-on-primary hover:bg-light-primary-container transition-colors disabled:opacity-60">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://jgmsttkdfttlzxfcurbp.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AuOLHZGCooBFyweoveWgwA_KUs7w4BN';
+
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      });
+
+      const views = {
+        loading: document.getElementById('view-loading'),
+        login: document.getElementById('view-login'),
+        mfa: document.getElementById('view-mfa'),
+        dashboard: document.getElementById('view-dashboard')
+      };
+
+      let allInquiries = [];
+      let activeFilter = 'all';
+      let searchTerm = '';
+      let selectedInquiryId = null;
+      let pendingMfaFactorId = null;
+
+      function showView(name) {
+        Object.keys(views).forEach(function (k) {
+          views[k].classList.toggle('hidden', k !== name);
+        });
+      }
+
+      function showBanner(msg, isError) {
+        const el = document.getElementById('dashboard-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden', 'bg-light-error-container', 'text-light-on-error-container', 'bg-light-secondary-container', 'text-light-on-secondary-container');
+        if (isError) {
+          el.classList.add('bg-light-error-container', 'text-light-on-error-container');
+        } else {
+          el.classList.add('bg-light-secondary-container', 'text-light-on-secondary-container');
+        }
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () { el.classList.add('hidden'); }, 4500);
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '—';
+        try {
+          return new Date(iso).toLocaleString(undefined, {
+            year: 'numeric', month: 'short', day: '2-digit',
+            hour: '2-digit', minute: '2-digit'
+          });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function statusBadgeMeta(status) {
+        switch (status) {
+          case 'new':
+            return { label: 'New', cls: 'bg-light-secondary-container text-light-on-secondary-container' };
+          case 'in_progress':
+            return { label: 'In Progress', cls: 'bg-amber-100 text-amber-900' };
+          case 'contacted':
+            return { label: 'Contacted', cls: 'bg-sky-100 text-sky-900' };
+          case 'closed':
+            return { label: 'Closed', cls: 'bg-light-surface-container text-light-on-surface-variant' };
+          default:
+            return { label: status || 'Unknown', cls: 'bg-light-surface-container text-light-on-surface-variant' };
+        }
+      }
+
+      function getFilteredInquiries() {
+        const q = searchTerm.trim().toLowerCase();
+        return allInquiries.filter(function (row) {
+          if (activeFilter !== 'all' && row.status !== activeFilter) return false;
+          if (!q) return true;
+          return [row.full_name, row.phone, row.hospital_name, row.specialities, row.message, row.admin_notes]
+            .some(function (val) { return (val || '').toLowerCase().includes(q); });
+        });
+      }
+
+      function updateStats() {
+        const total = allInquiries.length;
+        const countNew = allInquiries.filter(function (r) { return r.status === 'new'; }).length;
+        const countProgress = allInquiries.filter(function (r) { return r.status === 'in_progress'; }).length;
+        const countDone = allInquiries.filter(function (r) { return r.status === 'contacted' || r.status === 'closed'; }).length;
+
+        document.getElementById('stat-total').textContent = String(total);
+        document.getElementById('stat-new').textContent = String(countNew);
+        document.getElementById('stat-progress').textContent = String(countProgress);
+        document.getElementById('stat-done').textContent = String(countDone);
+      }
+
+      // Safe DOM rendering using textContent to prevent XSS from untrusted inquiry submissions
+      function renderTable() {
+        const tbody = document.getElementById('inquiries-tbody');
+        tbody.textContent = '';
+
+        const rows = getFilteredInquiries();
+        if (rows.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.className = 'py-10 text-center text-light-on-surface-variant';
+          td.textContent = allInquiries.length === 0
+            ? 'No hospital inquiries have been submitted yet.'
+            : 'No inquiries match your current search or filter.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        rows.forEach(function (row) {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-light-surface-container-low/70 transition-colors';
+
+          // Date
+          const tdDate = document.createElement('td');
+          tdDate.className = 'py-3.5 px-4 font-mono text-xs text-light-on-surface-variant whitespace-nowrap align-top';
+          tdDate.textContent = formatDate(row.created_at);
+          tr.appendChild(tdDate);
+
+          // Name & Phone
+          const tdPerson = document.createElement('td');
+          tdPerson.className = 'py-3.5 px-4 align-top';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'font-medium text-light-on-surface';
+          nameEl.textContent = row.full_name;
+          const phoneEl = document.createElement('div');
+          phoneEl.className = 'font-mono text-xs text-light-on-surface-variant mt-0.5';
+          phoneEl.textContent = row.phone;
+          tdPerson.appendChild(nameEl);
+          tdPerson.appendChild(phoneEl);
+          tr.appendChild(tdPerson);
+
+          // Hospital & Specialities
+          const tdHosp = document.createElement('td');
+          tdHosp.className = 'py-3.5 px-4 align-top';
+          const hospEl = document.createElement('div');
+          hospEl.className = 'font-medium text-light-on-surface';
+          hospEl.textContent = row.hospital_name;
+          const specEl = document.createElement('div');
+          specEl.className = 'text-xs text-light-on-surface-variant mt-0.5';
+          specEl.textContent = row.specialities;
+          tdHosp.appendChild(hospEl);
+          tdHosp.appendChild(specEl);
+          tr.appendChild(tdHosp);
+
+          // Message snippet
+          const tdMsg = document.createElement('td');
+          tdMsg.className = 'py-3.5 px-4 max-w-xs align-top';
+          const msgEl = document.createElement('p');
+          msgEl.className = 'text-xs text-light-on-surface-variant line-clamp-2 break-words';
+          msgEl.textContent = row.message;
+          tdMsg.appendChild(msgEl);
+          tr.appendChild(tdMsg);
+
+          // Status badge
+          const tdStatus = document.createElement('td');
+          tdStatus.className = 'py-3.5 px-4 whitespace-nowrap align-top';
+          const meta = statusBadgeMeta(row.status);
+          const badge = document.createElement('span');
+          badge.className = 'inline-block px-2.5 py-0.5 rounded-full font-mono text-[11px] font-medium ' + meta.cls;
+          badge.textContent = meta.label;
+          tdStatus.appendChild(badge);
+          tr.appendChild(tdStatus);
+
+          // Action
+          const tdAct = document.createElement('td');
+          tdAct.className = 'py-3.5 px-4 text-right whitespace-nowrap align-top';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-xs font-medium text-light-primary hover:bg-light-surface-container-low transition-colors';
+          btn.textContent = 'View / Edit';
+          btn.addEventListener('click', function () { openDetailModal(row.id); });
+          tdAct.appendChild(btn);
+          tr.appendChild(tdAct);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function loadInquiries() {
+        const tbody = document.getElementById('inquiries-tbody');
+        tbody.textContent = '';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'py-10 text-center text-light-on-surface-variant';
+        td.textContent = 'Loading inquiries...';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+
+        const { data, error } = await sb
+          .from('inquiries')
+          .select('id, full_name, phone, hospital_name, specialities, message, status, admin_notes, created_at, updated_at')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          showBanner('Failed to load inquiries: ' + error.message, true);
+          allInquiries = [];
+        } else {
+          allInquiries = data || [];
+        }
+        updateStats();
+        renderTable();
+      }
+
+      function openDetailModal(id) {
+        const row = allInquiries.find(function (r) { return r.id === id; });
+        if (!row) return;
+        selectedInquiryId = id;
+        document.getElementById('modal-hospital').textContent = row.hospital_name;
+        document.getElementById('modal-date').textContent = 'Submitted ' + formatDate(row.created_at) + ' · Updated ' + formatDate(row.updated_at);
+        document.getElementById('modal-name').textContent = row.full_name;
+        const phoneLink = document.getElementById('modal-phone');
+        phoneLink.textContent = row.phone;
+        phoneLink.href = 'tel:' + row.phone.replace(/[^+\d]/g, '');
+        document.getElementById('modal-specialities').textContent = row.specialities;
+        document.getElementById('modal-message').textContent = row.message;
+        document.getElementById('modal-status').value = row.status || 'new';
+        document.getElementById('modal-notes').value = row.admin_notes || '';
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      function closeDetailModal() {
+        selectedInquiryId = null;
+        document.getElementById('detail-modal').classList.add('hidden');
+      }
+
+      // Verify server-validated user + admin app_metadata + MFA AAL2 if enrolled
+      async function verifyAdminSession() {
+        showView('loading');
+        const { data: userData, error: userErr } = await sb.auth.getUser();
+        if (userErr || !userData || !userData.user) {
+          allInquiries = [];
+          showView('login');
+          return;
+        }
+
+        const user = userData.user;
+        const isAdmin = user.app_metadata && user.app_metadata.role === 'admin';
+        if (!isAdmin) {
+          await sb.auth.signOut();
+          allInquiries = [];
+          const errEl = document.getElementById('login-error');
+          errEl.textContent = 'Access denied. This account does not have administrator privileges.';
+          errEl.classList.remove('hidden');
+          showView('login');
+          return;
+        }
+
+        // Check if TOTP MFA is enabled and requires step-up to AAL2
+        if (sb.auth.mfa && sb.auth.mfa.getAuthenticatorAssuranceLevel) {
+          const { data: aalData } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (aalData && aalData.nextLevel === 'aal2' && aalData.currentLevel !== 'aal2') {
+            const { data: factors } = await sb.auth.mfa.listFactors();
+            const totpFactor = factors && factors.totp && factors.totp.find(function (f) { return f.status === 'verified'; });
+            if (totpFactor) {
+              pendingMfaFactorId = totpFactor.id;
+              showView('mfa');
+              document.getElementById('mfa-code').focus();
+              return;
+            }
+          }
+        }
+
+        document.getElementById('admin-email-badge').textContent = user.email || 'Admin';
+        showView('dashboard');
+        await loadInquiries();
+      }
+
+      // Login form handler
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const btn = document.getElementById('login-submit-btn');
+        const errEl = document.getElementById('login-error');
+
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Signing In...';
+
+        try {
+          const { error } = await sb.auth.signInWithPassword({ email: email, password: password });
+          if (error) {
+            errEl.textContent = error.message;
+            errEl.classList.remove('hidden');
+          } else {
+            document.getElementById('login-password').value = '';
+            await verifyAdminSession();
+          }
+        } catch (err) {
+          errEl.textContent = 'Unable to connect to authentication server.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      });
+
+      // MFA form handler
+      document.getElementById('mfa-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!pendingMfaFactorId) return;
+        const code = document.getElementById('mfa-code').value.trim();
+        const btn = document.getElementById('mfa-submit-btn');
+        const errEl = document.getElementById('mfa-error');
+
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+
+        try {
+          const { data: challenge, error: chErr } = await sb.auth.mfa.challenge({ factorId: pendingMfaFactorId });
+          if (chErr) throw chErr;
+          const { error: verErr } = await sb.auth.mfa.verify({
+            factorId: pendingMfaFactorId,
+            challengeId: challenge.id,
+            code: code
+          });
+          if (verErr) throw verErr;
+          document.getElementById('mfa-code').value = '';
+          pendingMfaFactorId = null;
+          await verifyAdminSession();
+        } catch (err) {
+          errEl.textContent = err.message || 'Invalid verification code.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Verify & Continue';
+        }
+      });
+
+      document.getElementById('mfa-cancel-btn').addEventListener('click', async function () {
+        pendingMfaFactorId = null;
+        await sb.auth.signOut();
+        showView('login');
+      });
+
+      // Sign out
+      document.getElementById('btn-sign-out').addEventListener('click', async function () {
+        await sb.auth.signOut();
+        allInquiries = [];
+        closeDetailModal();
+        showView('login');
+      });
+
+      // Refresh
+      document.getElementById('btn-refresh').addEventListener('click', loadInquiries);
+
+      // Filters & Search
+      document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.dataset.statusFilter;
+          document.querySelectorAll('.status-filter-btn').forEach(function (b) {
+            const active = b.dataset.statusFilter === activeFilter;
+            b.className = active
+              ? 'status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-primary text-light-on-primary'
+              : 'status-filter-btn px-3 py-1.5 rounded text-xs font-medium bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant';
+          });
+          renderTable();
+        });
+      });
+
+      document.getElementById('search-input').addEventListener('input', function (e) {
+        searchTerm = e.target.value || '';
+        renderTable();
+      });
+
+      // Modal close / save / delete
+      document.getElementById('modal-close-btn').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-modal').addEventListener('click', function (e) {
+        if (e.target === this) closeDetailModal();
+      });
+
+      document.getElementById('modal-update-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!selectedInquiryId) return;
+        const btn = document.getElementById('modal-save-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const status = document.getElementById('modal-status').value;
+        const admin_notes = document.getElementById('modal-notes').value.trim() || null;
+
+        const { error } = await sb
+          .from('inquiries')
+          .update({ status: status, admin_notes: admin_notes })
+          .eq('id', selectedInquiryId);
+
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+
+        if (error) {
+          showBanner('Could not save changes: ' + error.message, true);
+        } else {
+          closeDetailModal();
+          showBanner('Inquiry updated.', false);
+          await loadInquiries();
+        }
+      });
+
+      document.getElementById('modal-delete-btn').addEventListener('click', async function () {
+        if (!selectedInquiryId) return;
+        if (!window.confirm('Permanently delete this inquiry? This action cannot be undone.')) return;
+
+        const { error } = await sb
+          .from('inquiries')
+          .delete()
+          .eq('id', selectedInquiryId);
+
+        if (error) {
+          showBanner('Could not delete inquiry: ' + error.message, true);
+        } else {
+          closeDetailModal();
+          showBanner('Inquiry deleted.', false);
+          await loadInquiries();
+        }
+      });
+
+      // Safe CSV Export (protects against CSV formula injection)
+      function csvCell(val) {
+        let str = String(val == null ? '' : val);
+        if (/^[=+\-@\t\r]/.test(str)) {
+          str = "'" + str;
+        }
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        const rows = getFilteredInquiries();
+        if (rows.length === 0) {
+          showBanner('No inquiries to export.', true);
+          return;
+        }
+        const headers = ['Created At', 'Full Name', 'Phone', 'Hospital Name', 'Specialities', 'Message', 'Status', 'Admin Notes'];
+        const lines = [headers.map(csvCell).join(',')];
+        rows.forEach(function (r) {
+          lines.push([
+            r.created_at, r.full_name, r.phone, r.hospital_name,
+            r.specialities, r.message, r.status, r.admin_notes || ''
+          ].map(csvCell).join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'aroquell-inquiries-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Initialize
+      verifyAdminSession();
+    })();
+  </script>
+</body>
+
+</html>
